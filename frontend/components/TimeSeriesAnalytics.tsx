@@ -11,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { ChartTooltip } from "@/components/ui/ChartTooltip";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { STATION_COLORS, STATION_ORDER, formatUtcToIst } from "@/lib/formatters";
 import type {
   DailyAirQuality,
@@ -25,6 +26,7 @@ interface TimeSeriesAnalyticsProps {
   hourlyData: HourlyAirQuality[];
   monthlyData: MonthlyAirQuality[];
   selectedStation: string;
+  onResetFilters?: () => void;
 }
 
 export function TimeSeriesAnalytics({
@@ -32,6 +34,7 @@ export function TimeSeriesAnalytics({
   hourlyData,
   monthlyData,
   selectedStation,
+  onResetFilters,
 }: TimeSeriesAnalyticsProps) {
   const [view, setView] = useState<TimeView>("daily");
   const [hiddenSeries, setHiddenSeries] = useState<Record<string, boolean>>({});
@@ -160,63 +163,67 @@ export function TimeSeriesAnalytics({
         })}
       </div>
 
-      <div className="h-72 w-full sm:h-80">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart
-            data={chartRows}
-            margin={{ top: 10, right: 20, left: 4, bottom: 8 }}
-          >
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="#1e293b"
-              strokeOpacity={0.7}
-              vertical={false}
-            />
-            <XAxis
-              dataKey="label"
-              stroke="#64748b"
-              axisLine={false}
-              tickLine={false}
-              tick={{ fill: "#94a3b8", fontSize: 11 }}
-              minTickGap={36}
-            />
-            <YAxis
-              stroke="#64748b"
-              axisLine={false}
-              tickLine={false}
-              domain={[0, "auto"]}
-              tick={{ fill: "#94a3b8", fontSize: 11 }}
-              label={{
-                value: "µg/m³",
-                angle: -90,
-                position: "insideLeft",
-                fill: "#94a3b8",
-                fontSize: 11,
-              }}
-            />
-            <Tooltip
-              allowEscapeViewBox={{ x: false, y: true }}
-              content={<ChartTooltip decimals={view === "hourly" ? 1 : 2} />}
-            />
-            {activeStations.map((station) => {
-              if (hiddenSeries[station]) return null;
-              return (
-                <Line
-                  key={station}
-                  type="monotone"
-                  dataKey={station}
-                  name={station}
-                  stroke={STATION_COLORS[station] ?? "#38bdf8"}
-                  strokeWidth={view === "hourly" ? 1.5 : 2}
-                  dot={view === "monthly"}
-                  connectNulls={false}
-                  isAnimationActive={false}
-                />
-              );
-            })}
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
+      {chartRows.length === 0 ? (
+        <EmptyState onReset={onResetFilters} />
+      ) : (
+        <div className="h-72 w-full sm:h-80">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={chartRows}
+              margin={{ top: 10, right: 20, left: 4, bottom: 8 }}
+            >
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="#1e293b"
+                strokeOpacity={0.7}
+                vertical={false}
+              />
+              <XAxis
+                dataKey="label"
+                stroke="#64748b"
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: "#94a3b8", fontSize: 11 }}
+                minTickGap={36}
+              />
+              <YAxis
+                stroke="#64748b"
+                axisLine={false}
+                tickLine={false}
+                domain={[0, "auto"]}
+                tick={{ fill: "#94a3b8", fontSize: 11 }}
+                label={{
+                  value: "µg/m³",
+                  angle: -90,
+                  position: "insideLeft",
+                  fill: "#94a3b8",
+                  fontSize: 11,
+                }}
+              />
+              <Tooltip
+                allowEscapeViewBox={{ x: false, y: true }}
+                content={<ChartTooltip decimals={view === "hourly" ? 1 : 2} />}
+              />
+              {activeStations.map((station) => {
+                if (hiddenSeries[station]) return null;
+                return (
+                  <Line
+                    key={station}
+                    type="monotone"
+                    dataKey={station}
+                    name={station}
+                    stroke={STATION_COLORS[station] ?? "#38bdf8"}
+                    strokeWidth={view === "hourly" ? 1.5 : 2}
+                    dot={view === "monthly"}
+                    connectNulls={false}
+                    isAnimationActive={false}
+                  />
+                );
+              })}
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </section>
   );
 }

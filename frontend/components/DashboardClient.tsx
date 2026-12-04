@@ -195,15 +195,20 @@ export function DashboardClient({ data }: DashboardClientProps) {
         hourlyData={filteredHourly}
         monthlyData={filteredMonthly}
         selectedStation={selectedStation}
+        onResetFilters={resetFilters}
       />
 
       {/* 4. Extreme Reading Analysis */}
-      <ExtremeReadingAnalysis filteredHourly={filteredHourly} />
+      <ExtremeReadingAnalysis
+        filteredHourly={filteredHourly}
+        onResetFilters={resetFilters}
+      />
 
       {/* 5. Data Quality Dashboard */}
       <DataQualityDashboard
         qualityReport={filteredQuality}
         stationSummary={data.stationSummary}
+        onResetFilters={resetFilters}
       />
     </div>
   );

@@ -207,7 +207,12 @@ export function StationComparison({
                 <th className="py-2 px-3 text-right">Avg PM2.5</th>
                 <th className="py-2 px-3 text-right">Max PM2.5</th>
                 <th className="py-2 px-3 text-right">Valid Obs</th>
-                <th className="py-2 pl-3 text-right">Completeness</th>
+                <th
+                  className="py-2 pl-3 text-right"
+                  title="Completeness = valid hours / hours in the full period (2,332 hrs)."
+                >
+                  Completeness
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70">
