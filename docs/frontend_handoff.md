@@ -114,3 +114,34 @@ All 6 Supabase Gold tables are strictly typed:
    npm run build
    ```
    *(If Windows sandbox throws transient `EPERM` on `mkdir .next/...`, rerun `npm run build`.)*
+
+---
+
+## 6. UI Refinement Changelog (`ui-refine` branch)
+
+### Changed Files
+- `frontend/app/globals.css` — Added CSS design tokens (`--bg-canvas`, `--bg-surface`, `--border-subtle`, `--accent-primary`, radii), `color-scheme: dark` on `html` and `input[type="date"]`, `.tabular-nums`, `:focus-visible` outlines, and `prefers-reduced-motion`.
+- `frontend/app/page.tsx` — Moved `"Supabase Connected"` / `"Configuration Needed"` pill inline into `<header>` and tightened vertical spacing while keeping `<Suspense>` + `connection()` + `fetchDashboardData()` unchanged.
+- `frontend/components/DashboardClient.tsx` — Made the filter bar `sticky top-0 z-30`, added station color dot beside the station `<select>`, passed `onResetFilters` to modules, and added `Last 7 days`, `Last 30 days`, and `All time` quick-range buttons.
+- `frontend/components/OverviewKpis.tsx` — Updated KPI grid to `sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5`, applied `tabular-nums`, and prevented `"Latest Observed (IST)"` from wrapping at laptop widths.
+- `frontend/components/StationComparison.tsx` — Added station-colored average bars + max markers (`ComposedChart`), `Linear` / `Sqrt Scale` toggle, `StationDot` rows, completeness definition tooltip (`valid hours / 2,332 hrs`), shared `ChartTooltip`, and sortable table headers.
+- `frontend/components/TimeSeriesAnalytics.tsx` — Removed repeated `"µg/m³"` on Y-axis ticks (single Y-axis label), enforced `domain={[0, "auto"]}` with `type="monotone"`, added click-to-toggle station legend (`hiddenSeries`), shared `ChartTooltip`, `EmptyState` guard, and `role="tablist"`/`role="tab"` accessibility.
+- `frontend/components/ExtremeReadingAnalysis.tsx` — Made the Manali `2025-04-20` plume callout conditional on `filteredHourly`, added `StationDot`, `EmptyState` guard, and sortable table headers.
+- `frontend/components/DataQualityDashboard.tsx` — Added `EmptyState` guard, shared `ChartTooltip`, `StationDot` on completeness rows, completeness definition label (`2,332 hrs`), and omitted zero-everywhere rejection series (`Out of Range`, `Duplicate`) from the bar chart legend.
+
+### New Components
+- `frontend/components/ui/StationDot.tsx` — Reusable station color dot + name + optional `#location_id`.
+- `frontend/components/ui/ChartTooltip.tsx` — Shared dark Recharts tooltip with station dots, units, and viewport-safe positioning.
+- `frontend/components/ui/EmptyState.tsx` — Empty filter state with `"Reset filters"` button.
+
+### Deferred Items (Not Implemented in `ui-refine`)
+- URL query-param sync, `"Copy link"`, and `searchParams` handling.
+- Stale-data detection / render-time age checks.
+- `"About this data"` modal, Recharts `<Brush>`, CPCB `ReferenceArea` bands, and AQI badges.
+- Recomputing `stationSummary` / completeness dynamically from filtered data, and automatic hourly/daily granularity switching.
+- Data-derived presets (Peak Spike window, Longest Outage window).
+
+### Gotchas Found
+- **Deleted `.next` + `tsc --noEmit`:** In Next.js 16.5.0, `LayoutProps` in `app/layout.tsx` comes from `.next/types/`. Run `npx next typegen` before `npx tsc --noEmit` whenever `.next` has been cleared.
+- **Windows Turbopack Dev Server:** `npm run dev` defaults to Turbopack, which can hang on `○ Compiling / ...` on Windows; use `npx next dev --webpack` (matching `"build": "next build --webpack"`).
+- **Browser Extension Hydration Warnings:** `fdprocessedid="..."` diffs on `<button>`/`<select>` during dev hydration are injected by browser autofill/security extensions, not Next.js.
