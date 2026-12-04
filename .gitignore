@@ -1,6 +1,15 @@
 .env
+frontend/.env.local
 .venv/
 data/
+data/raw/
+data/bronze/
+data/silver/
+data/gold/
+data/landing/
+data/checkpoints/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+frontend/.next/
+frontend/node_modules/
