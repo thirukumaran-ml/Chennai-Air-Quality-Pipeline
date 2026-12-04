@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ArrowUpDown } from "lucide-react";
 import {
   Bar,
   CartesianGrid,
@@ -22,19 +23,45 @@ interface StationComparisonProps {
   selectedStation: string;
 }
 
+type SortKey =
+  | "station_name"
+  | "avg_pm25"
+  | "max_pm25"
+  | "valid_observations"
+  | "completeness_pct";
+
 export function StationComparison({
   stationSummary,
   selectedStation,
 }: StationComparisonProps) {
   const [scaleMode, setScaleMode] = useState<"linear" | "sqrt">("linear");
+  const [sortKey, setSortKey] = useState<SortKey>("avg_pm25");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
 
-  const rows = useMemo(
-    () =>
+  const rows = useMemo(() => {
+    const base =
       selectedStation === "ALL"
         ? stationSummary
-        : stationSummary.filter((s) => s.station_name === selectedStation),
-    [stationSummary, selectedStation]
-  );
+        : stationSummary.filter((s) => s.station_name === selectedStation);
+    return [...base].sort((a, b) => {
+      let cmp = 0;
+      if (sortKey === "station_name") {
+        cmp = a.station_name.localeCompare(b.station_name);
+      } else {
+        cmp = (a[sortKey] ?? -Infinity) - (b[sortKey] ?? -Infinity);
+      }
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+  }, [stationSummary, selectedStation, sortKey, sortDir]);
+
+  const toggleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir(key === "station_name" ? "asc" : "desc");
+    }
+  };
 
   const chartData = useMemo(
     () =>
@@ -102,7 +129,11 @@ export function StationComparison({
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="h-72 w-full">
+        <div
+          className="h-72 w-full"
+          role="img"
+          aria-label="Bar and marker chart comparing average and maximum PM2.5 across Chennai stations"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={chartData}
@@ -200,18 +231,59 @@ export function StationComparison({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
+          <table
+            className="w-full min-w-[480px] text-left text-sm"
+            aria-label="Station summary comparison table"
+          >
+            <thead className="sticky top-0 bg-[var(--bg-surface)]">
               <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
-                <th className="py-2 pr-3">Station</th>
-                <th className="py-2 px-3 text-right">Avg PM2.5</th>
-                <th className="py-2 px-3 text-right">Max PM2.5</th>
-                <th className="py-2 px-3 text-right">Valid Obs</th>
+                <th className="py-2 pr-3">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort("station_name")}
+                    className="inline-flex items-center gap-1 hover:text-slate-200"
+                  >
+                    Station <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </th>
+                <th className="py-2 px-3 text-right">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort("avg_pm25")}
+                    className="inline-flex items-center gap-1 hover:text-slate-200"
+                  >
+                    Avg PM2.5 <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </th>
+                <th className="py-2 px-3 text-right">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort("max_pm25")}
+                    className="inline-flex items-center gap-1 hover:text-slate-200"
+                  >
+                    Max PM2.5 <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </th>
+                <th className="py-2 px-3 text-right">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort("valid_observations")}
+                    className="inline-flex items-center gap-1 hover:text-slate-200"
+                  >
+                    Valid Obs <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </th>
                 <th
                   className="py-2 pl-3 text-right"
                   title="Completeness = valid hours / hours in the full period (2,332 hrs)."
                 >
-                  Completeness
+                  <button
+                    type="button"
+                    onClick={() => toggleSort("completeness_pct")}
+                    className="inline-flex items-center gap-1 hover:text-slate-200"
+                  >
+                    Completeness <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                  </button>
                 </th>
               </tr>
             </thead>

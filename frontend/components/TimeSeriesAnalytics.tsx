@@ -107,7 +107,11 @@ export function TimeSeriesAnalytics({
           </p>
         </div>
 
-        <div className="inline-flex self-start rounded-lg border border-slate-800 bg-slate-950 p-1 sm:self-auto">
+        <div
+          className="inline-flex self-start rounded-lg border border-slate-800 bg-slate-950 p-1 sm:self-auto"
+          role="tablist"
+          aria-label="Time-series granularity"
+        >
           {(
             [
               { id: "daily", label: "Daily Trends" },
@@ -118,6 +122,8 @@ export function TimeSeriesAnalytics({
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={view === tab.id}
               onClick={() => setView(tab.id)}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                 view === tab.id
@@ -166,7 +172,11 @@ export function TimeSeriesAnalytics({
       {chartRows.length === 0 ? (
         <EmptyState onReset={onResetFilters} />
       ) : (
-        <div className="h-72 w-full sm:h-80">
+        <div
+          className="h-72 w-full sm:h-80"
+          role="img"
+          aria-label={`PM2.5 ${view} time-series chart`}
+        >
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={chartRows}

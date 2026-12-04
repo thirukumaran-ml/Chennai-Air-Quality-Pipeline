@@ -1,10 +1,13 @@
 "use client";
 
-import { Flame } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowUpDown, Flame } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StationDot } from "@/components/ui/StationDot";
 import { formatNumber, formatUtcToIst } from "@/lib/formatters";
 import type { HourlyAirQuality } from "@/lib/types";
+
+type SpikeSortKey = "station_name" | "hour_ts" | "value" | "coverage_pct";
 
 interface ExtremeReadingAnalysisProps {
   filteredHourly: HourlyAirQuality[];
@@ -15,20 +18,53 @@ export function ExtremeReadingAnalysis({
   filteredHourly,
   onResetFilters,
 }: ExtremeReadingAnalysisProps) {
-  const observed = filteredHourly.filter(
-    (row) => row.is_observed && row.value !== null
+  const [sortKey, setSortKey] = useState<SpikeSortKey>("value");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+
+  const observed = useMemo(
+    () =>
+      filteredHourly.filter(
+        (row) => row.is_observed && row.value !== null
+      ),
+    [filteredHourly]
   );
 
-  const hasManaliPlume = observed.some(
-    (row) =>
-      row.location_id === 2586 &&
-      row.date_ist === "2025-04-20" &&
-      (row.value ?? 0) >= 700
+  const hasManaliPlume = useMemo(
+    () =>
+      observed.some(
+        (row) =>
+          row.location_id === 2586 &&
+          row.date_ist === "2025-04-20" &&
+          (row.value ?? 0) >= 700
+      ),
+    [observed]
   );
 
-  const topSpikes = observed
-    .sort((a, b) => (b.value ?? 0) - (a.value ?? 0))
-    .slice(0, 12);
+  const topSpikes = useMemo(() => {
+    const top = [...observed]
+      .sort((a, b) => (b.value ?? 0) - (a.value ?? 0))
+      .slice(0, 12);
+    return top.sort((a, b) => {
+      let cmp = 0;
+      if (sortKey === "station_name") {
+        cmp = a.station_name.localeCompare(b.station_name);
+      } else if (sortKey === "hour_ts") {
+        cmp = a.hour_ts.localeCompare(b.hour_ts);
+      } else {
+        cmp = (a[sortKey] ?? -Infinity) - (b[sortKey] ?? -Infinity);
+      }
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+  }, [observed, sortKey, sortDir]);
+
+  const toggleSort = (key: SpikeSortKey) => {
+    if (sortKey === key) {
+      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir(key === "station_name" ? "asc" : "desc");
+    }
+  };
 
   return (
     <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
@@ -65,14 +101,49 @@ export function ExtremeReadingAnalysis({
         <EmptyState onReset={onResetFilters} />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
+          <table
+            className="w-full min-w-[520px] text-left text-sm"
+            aria-label="Top extreme PM2.5 hourly observations"
+          >
+            <thead className="sticky top-0 bg-[var(--bg-surface)]">
               <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
                 <th className="py-2 pr-3">Rank</th>
-                <th className="py-2 px-3">Station</th>
-                <th className="py-2 px-3">Timestamp (IST)</th>
-                <th className="py-2 px-3 text-right">PM2.5 (µg/m³)</th>
-                <th className="py-2 pl-3 text-right">Coverage</th>
+                <th className="py-2 px-3">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort("station_name")}
+                    className="inline-flex items-center gap-1 hover:text-slate-200"
+                  >
+                    Station <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </th>
+                <th className="py-2 px-3">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort("hour_ts")}
+                    className="inline-flex items-center gap-1 hover:text-slate-200"
+                  >
+                    Timestamp (IST) <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </th>
+                <th className="py-2 px-3 text-right">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort("value")}
+                    className="inline-flex items-center gap-1 hover:text-slate-200"
+                  >
+                    PM2.5 (µg/m³) <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </th>
+                <th className="py-2 pl-3 text-right">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort("coverage_pct")}
+                    className="inline-flex items-center gap-1 hover:text-slate-200"
+                  >
+                    Coverage <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70">
