@@ -14,6 +14,18 @@ interface DashboardClientProps {
   data: DashboardData;
 }
 
+function shiftIsoDate(isoDate: string, deltaDays: number): string {
+  const ms = Date.parse(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(ms)) return isoDate;
+  return new Date(ms + deltaDays * 86_400_000).toISOString().slice(0, 10);
+}
+
+function clampIsoDate(date: string, min: string, max: string): string {
+  if (min && date < min) return min;
+  if (max && date > max) return max;
+  return date;
+}
+
 export function DashboardClient({ data }: DashboardClientProps) {
   const dateBounds = useMemo(() => {
     const dates = data.dailyAirQuality.map((d) => d.date_ist).sort();
@@ -83,6 +95,38 @@ export function DashboardClient({ data }: DashboardClientProps) {
     setStartDate(dateBounds.minDate);
     setEndDate(dateBounds.maxDate);
   };
+
+  const applyLastDays = (days: number) => {
+    if (!dateBounds.minDate || !dateBounds.maxDate) return;
+    const nextStart = clampIsoDate(
+      shiftIsoDate(dateBounds.maxDate, -(days - 1)),
+      dateBounds.minDate,
+      dateBounds.maxDate
+    );
+    setStartDate(nextStart);
+    setEndDate(dateBounds.maxDate);
+  };
+
+  const isLast7 =
+    Boolean(dateBounds.maxDate) &&
+    endDate === dateBounds.maxDate &&
+    startDate ===
+      clampIsoDate(
+        shiftIsoDate(dateBounds.maxDate, -6),
+        dateBounds.minDate,
+        dateBounds.maxDate
+      );
+  const isLast30 =
+    Boolean(dateBounds.maxDate) &&
+    endDate === dateBounds.maxDate &&
+    startDate ===
+      clampIsoDate(
+        shiftIsoDate(dateBounds.maxDate, -29),
+        dateBounds.minDate,
+        dateBounds.maxDate
+      );
+  const isAllTime =
+    startDate === dateBounds.minDate && endDate === dateBounds.maxDate;
 
   return (
     <div className="space-y-6">
@@ -166,14 +210,62 @@ export function DashboardClient({ data }: DashboardClientProps) {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={resetFilters}
-          className="inline-flex items-center gap-1.5 self-start rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-slate-600 hover:text-white sm:self-auto"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset Filters
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <div
+            className="inline-flex items-center gap-1"
+            role="group"
+            aria-label="Quick date range presets"
+          >
+            <button
+              type="button"
+              onClick={() => applyLastDays(7)}
+              aria-pressed={isLast7}
+              className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                isLast7
+                  ? "border-sky-500/50 bg-sky-500/15 text-sky-300"
+                  : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600 hover:text-white"
+              }`}
+            >
+              Last 7 days
+            </button>
+            <button
+              type="button"
+              onClick={() => applyLastDays(30)}
+              aria-pressed={isLast30}
+              className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                isLast30
+                  ? "border-sky-500/50 bg-sky-500/15 text-sky-300"
+                  : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600 hover:text-white"
+              }`}
+            >
+              Last 30 days
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setStartDate(dateBounds.minDate);
+                setEndDate(dateBounds.maxDate);
+              }}
+              aria-pressed={isAllTime}
+              className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                isAllTime
+                  ? "border-sky-500/50 bg-sky-500/15 text-sky-300"
+                  : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600 hover:text-white"
+              }`}
+            >
+              All time
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-slate-600 hover:text-white"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Reset Filters
+          </button>
+        </div>
       </section>
 
       {/* 1. Overview KPIs */}
