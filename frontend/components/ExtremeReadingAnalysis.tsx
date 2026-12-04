@@ -1,6 +1,7 @@
 "use client";
 
 import { Flame } from "lucide-react";
+import { StationDot } from "@/components/ui/StationDot";
 import { formatNumber, formatUtcToIst } from "@/lib/formatters";
 import type { HourlyAirQuality } from "@/lib/types";
 
@@ -64,8 +65,8 @@ export function ExtremeReadingAnalysis({
                 <td className="py-2 pr-3 font-mono text-xs text-slate-400">
                   #{idx + 1}
                 </td>
-                <td className="py-2 px-3 font-medium text-slate-100">
-                  {row.station_name}
+                <td className="py-2 px-3">
+                  <StationDot stationName={row.station_name} />
                 </td>
                 <td className="py-2 px-3 font-mono text-xs text-slate-300">
                   {formatUtcToIst(row.hour_ts)}

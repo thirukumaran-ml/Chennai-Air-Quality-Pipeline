@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Filter, RotateCcw } from "lucide-react";
+import { STATION_COLORS } from "@/lib/formatters";
 import { DataQualityDashboard } from "@/components/DataQualityDashboard";
 import { ExtremeReadingAnalysis } from "@/components/ExtremeReadingAnalysis";
 import { OverviewKpis } from "@/components/OverviewKpis";
@@ -99,19 +100,33 @@ export function DashboardClient({ data }: DashboardClientProps) {
               <Filter className="h-3.5 w-3.5 text-sky-400" />
               Station
             </label>
-            <select
-              id="station-filter"
-              value={selectedStation}
-              onChange={(e) => setSelectedStation(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 focus:border-sky-500 focus:outline-none"
-            >
-              <option value="ALL">All Chennai Stations (5)</option>
-              {data.stations.map((s) => (
-                <option key={s.location_id} value={s.station_name}>
-                  {s.station_name} (#{s.location_id})
-                </option>
-              ))}
-            </select>
+            <div className="relative flex items-center">
+              {selectedStation !== "ALL" ? (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-2.5 h-2.5 w-2.5 rounded-full ring-1 ring-white/20"
+                  style={{
+                    backgroundColor:
+                      STATION_COLORS[selectedStation] ?? "#38bdf8",
+                  }}
+                />
+              ) : null}
+              <select
+                id="station-filter"
+                value={selectedStation}
+                onChange={(e) => setSelectedStation(e.target.value)}
+                className={`rounded-lg border border-slate-700 bg-slate-950 py-1.5 pr-3 text-sm text-slate-100 focus:border-sky-500 focus:outline-none ${
+                  selectedStation !== "ALL" ? "pl-7" : "pl-3"
+                }`}
+              >
+                <option value="ALL">All Chennai Stations (5)</option>
+                {data.stations.map((s) => (
+                  <option key={s.location_id} value={s.station_name}>
+                    {s.station_name} (#{s.location_id})
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div>

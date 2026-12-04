@@ -4,13 +4,15 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { formatNumber } from "@/lib/formatters";
+import { StationDot } from "@/components/ui/StationDot";
+import { STATION_COLORS, formatNumber } from "@/lib/formatters";
 import type { StationSummary } from "@/lib/types";
 
 interface StationComparisonProps {
@@ -71,9 +73,15 @@ export function StationComparison({
               <Bar
                 dataKey="avg_pm25"
                 name="Avg PM2.5 (µg/m³)"
-                fill="#38bdf8"
                 radius={[4, 4, 0, 0]}
-              />
+              >
+                {rows.map((entry) => (
+                  <Cell
+                    key={entry.location_id}
+                    fill={STATION_COLORS[entry.station_name] ?? "#38bdf8"}
+                  />
+                ))}
+              </Bar>
               <Bar
                 dataKey="max_pm25"
                 name="Max PM2.5 (µg/m³)"
@@ -98,11 +106,11 @@ export function StationComparison({
             <tbody className="divide-y divide-slate-800/70">
               {rows.map((s) => (
                 <tr key={s.location_id} className="hover:bg-slate-800/40">
-                  <td className="py-2.5 pr-3 font-medium text-slate-100">
-                    {s.station_name}
-                    <span className="ml-1.5 text-xs text-slate-500">
-                      #{s.location_id}
-                    </span>
+                  <td className="py-2.5 pr-3">
+                    <StationDot
+                      stationName={s.station_name}
+                      locationId={s.location_id}
+                    />
                   </td>
                   <td className="py-2.5 px-3 text-right text-sky-300">
                     {formatNumber(s.avg_pm25, 2)}

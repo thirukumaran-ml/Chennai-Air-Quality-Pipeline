@@ -12,6 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { ShieldCheck } from "lucide-react";
+import { StationDot } from "@/components/ui/StationDot";
 import { formatNumber } from "@/lib/formatters";
 import type { DataQualityReport, StationSummary } from "@/lib/types";
 
@@ -217,10 +218,8 @@ export function DataQualityDashboard({
             {stationSummary.map((s) => (
               <div key={s.location_id} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-200">
-                    {s.station_name}
-                  </span>
-                  <span className="text-slate-400">
+                  <StationDot stationName={s.station_name} />
+                  <span className="tabular-nums text-slate-400">
                     {s.valid_observations.toLocaleString("en-IN")} /{" "}
                     {s.expected_hours.toLocaleString("en-IN")} hrs (
                     <span className="font-semibold text-emerald-300">
