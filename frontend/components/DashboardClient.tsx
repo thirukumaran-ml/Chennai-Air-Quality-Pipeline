@@ -85,8 +85,11 @@ export function DashboardClient({ data }: DashboardClientProps) {
 
   return (
     <div className="space-y-6">
-      {/* Interactive Filter Bar */}
-      <section className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/80 p-4 sm:flex-row sm:items-end sm:justify-between">
+      {/* Interactive Sticky Filter Bar */}
+      <section
+        aria-label="Dashboard filters"
+        className="sticky top-0 z-30 flex flex-col gap-3 rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 p-4 shadow-md backdrop-blur sm:flex-row sm:items-end sm:justify-between"
+      >
         <div className="flex flex-wrap items-end gap-4">
           <div>
             <label

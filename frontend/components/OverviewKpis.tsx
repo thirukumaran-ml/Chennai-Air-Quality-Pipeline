@@ -83,21 +83,29 @@ export function OverviewKpis({
   ];
 
   return (
-    <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    <section
+      aria-label="Overview key performance indicators"
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+    >
       {cards.map((card) => {
         const Icon = card.icon;
+        const isTimestamp = card.label === "Latest Observed (IST)";
         return (
           <div
             key={card.label}
-            className="rounded-xl border border-slate-800 bg-slate-900/80 p-4 shadow-sm"
+            className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-sm transition-colors duration-150 hover:border-[var(--border-strong)]"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
                 {card.label}
               </span>
-              <Icon className={`h-4 w-4 ${card.accent}`} />
+              <Icon className={`h-4 w-4 ${card.accent}`} aria-hidden="true" />
             </div>
-            <div className="mt-2 text-xl font-semibold text-slate-100">
+            <div
+              className={`tabular-nums mt-2 font-semibold text-slate-100 ${
+                isTimestamp ? "text-base whitespace-nowrap" : "text-xl"
+              }`}
+            >
               {card.value}
             </div>
             <div className="mt-1 text-xs text-slate-400">{card.sub}</div>
